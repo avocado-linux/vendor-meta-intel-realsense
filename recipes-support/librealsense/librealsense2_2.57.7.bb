@@ -17,7 +17,6 @@ RDEPENDS:${PN}-examples += "${@bb.utils.contains('DISTRO_FEATURES', 'x11 opengl'
 SRC_URI += "\
 	file://remove-libusb-from-targets-list.patch \
 	file://remove-R200-fix-from-udev-rules.patch \
-	file://0007-Add-missing-cstdint-include.patch \
 "
 
 PR = "r0"
@@ -28,6 +27,16 @@ EXTRA_OECMAKE += " \
     -DBUILD_GRAPHICAL_EXAMPLES:BOOL=${@bb.utils.contains('DISTRO_FEATURES', 'x11 opengl', 'ON', 'OFF', d)} \
     -DBUILD_GLSL_EXTENSIONS:BOOL=${@bb.utils.contains('DISTRO_FEATURES', 'x11 opengl', 'ON', 'OFF', d)} \
 "
+
+# Several headers (src/core/frame-interface.h, frame-additional-data.h,
+# debug.h, stream-profile-interface.h, motion.h, and likely more not yet
+# reached by the build) use uint8_t/uint32_t without including <cstdint>,
+# relying on it leaking in transitively via <memory>/<array>/<map>/<vector> on
+# older libstdc++. GCC 15's libstdc++ is more IWYU-clean and no longer leaks
+# it. Patching each header individually as the build reaches it is
+# whack-a-mole against a codebase this size; force-include it into every
+# translation unit instead.
+CXXFLAGS:append = " -include cstdint"
 
 PACKAGES += "\
     ${PN}-examples \
