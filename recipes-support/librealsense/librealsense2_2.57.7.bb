@@ -4,6 +4,7 @@ SECTION = "libs"
 require librealsense2.inc
 
 DEPENDS += "${@bb.utils.contains('DISTRO_FEATURES', 'x11 opengl', 'libpng libglu glfw gtk+3', '', d)}"
+DEPENDS += "nlohmann-json"
 
 RDEPENDS:${PN} = "\
     bash \
