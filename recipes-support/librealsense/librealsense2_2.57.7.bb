@@ -17,6 +17,7 @@ RDEPENDS:${PN}-examples += "${@bb.utils.contains('DISTRO_FEATURES', 'x11 opengl'
 SRC_URI += "\
 	file://remove-libusb-from-targets-list.patch \
 	file://remove-R200-fix-from-udev-rules.patch \
+	file://0007-Add-missing-cstdint-include.patch \
 "
 
 PR = "r0"
